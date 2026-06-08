@@ -67,4 +67,104 @@ class MahasiswaController extends Controller
         $mahasiswa->delete();
         return redirect()->route('mahasiswa.index')->with('success', 'Data Mahasiswa berhasil dihapus.');
     }
+
+    // PRINT CSV
+
+    public function exportCsv()
+    {
+        $fileName = 'mahasiswas.csv';
+        
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+        ];
+
+        $callback = function() {
+
+            $file = fopen('php://output', 'w');
+
+            // Tambahkan BOM agar karakter UTF-8 bisa terbaca baik di Excel
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            // Beritahu Excel bahwa pemisah kolom adalah titik koma (;)
+            fwrite($file, "sep=;\n");
+
+            // Header kolom
+            fputcsv($file, [
+            'ID', 
+            'NIM',
+            'Nama',
+            'Jurusan'
+            ], ';');
+
+            $mahasiswas = Mahasiswa::with('jurusan')->get();
+
+            foreach ($mahasiswas as $item) {
+
+                fputcsv($file, [
+                    $item->id,
+                    $item->nim,
+                    $item->nama,
+                    $item->jurusan->nama_jurusan ?? '-',
+                ], ';'); //delimiter ';' untuk memisahkan kolom dengan titik koma
+            }
+
+            fclose($file);
+    };
+        return response()->stream($callback, 200, $headers);
+    }
+
+    // PRINT PDF
+
+    public function print()
+    {
+        $mahasiswas = Mahasiswa::with('jurusan')->get();
+       
+        return view('mahasiswa.print', compact('mahasiswas'));
+    }
+
+    // PRINT EXCEL
+
+    public function exportExcel()
+    {
+        $fileName = 'mahasiswas.csv';
+        
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+        ];
+
+        $callback = function() {
+            $file = fopen('php://output', 'w');
+
+            // Tambahkan BOM agar karakter UTF-8 bisa terbaca baik di Excel
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            // Beritahu Excel bahwa pemisah kolom adalah titik koma (;)
+            fwrite($file, "sep=;\n");
+
+            // Header kolom
+            fputcsv($file, [
+                'ID', 
+                'NIM',
+                'Nama',
+                'Jurusan'
+            ], ';');
+
+            $mahasiswas = Mahasiswa::with('jurusan')->get();
+
+            foreach ($mahasiswas as $item) {
+                fputcsv($file, [
+                    $item->id_mahasiswa,
+                    '="' . $item->nim . '"', // Force text format to prevent scientific notation and leading zeros stripping
+                    $item->nama,
+                    $item->jurusan->nama_jurusan ?? '-',
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
 }

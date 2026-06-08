@@ -1,14 +1,24 @@
 <x-app-layout>
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 gap-4">
-        <div>
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+        <div class="max-w-xl">
             <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Data Mahasiswa</h1>
             <p class="text-slate-500 text-sm mt-1 font-medium leading-relaxed">Kelola profil mahasiswa, Nomor Induk Mahasiswa, dan penempatan jurusan.</p>
         </div>
-        <button @click.prevent="openFormModal('{{ route('mahasiswa.create') }}', 'Tambah Mahasiswa')"
-            class="inline-flex items-center justify-center py-3 px-6 rounded-2xl bg-purple-600 hover:bg-slate-900 text-white font-bold shadow-xl shadow-purple-600/20 transition-all hover:-translate-y-1">
-            <i class="ri-add-line mr-2 text-xl"></i> Tambah Mahasiswa
-        </button>
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0 w-full md:w-auto justify-start md:justify-end">
+            <a href="{{ route('mahasiswa.print') }}" target="_blank"
+                class="inline-flex items-center justify-center py-3 px-5 rounded-2xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold border border-red-200/60 text-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-600/20 active:scale-95 shrink-0">
+                <i class="ri-file-pdf-fill mr-2 text-lg"></i> Export PDF
+            </a>
+            <a href="{{ route('mahasiswa.export-excel') }}" target="_blank"
+                class="inline-flex items-center justify-center py-3 px-5 rounded-2xl bg-emerald-50 hover:bg-emerald-600 text-emerald-600 hover:text-white font-bold border border-emerald-200/60 text-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-600/20 active:scale-95 shrink-0">
+                <i class="ri-file-excel-fill mr-2 text-lg"></i> Export Excel
+            </a>
+            <button @click.prevent="openFormModal('{{ route('mahasiswa.create') }}', 'Tambah Mahasiswa')"
+                class="inline-flex items-center justify-center py-3 px-6 rounded-2xl bg-purple-600 hover:bg-slate-900 text-white font-bold shadow-xl shadow-purple-600/20 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 shrink-0">
+                <i class="ri-add-line mr-2 text-xl"></i> Tambah Mahasiswa
+            </button>
+        </div>
     </div>
     <!-- Alert Success -->
     @if (session('success'))
@@ -194,4 +204,7 @@
             </div>
         </div>
     </div>
+
+
+       
 </x-app-layout>

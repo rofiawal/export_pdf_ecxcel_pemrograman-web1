@@ -9,13 +9,13 @@ class MatakuliahController extends Controller
     public function index(Request $request)
     {
         $search = $request->get('search');
-        $matakuliahs = Matakuliah::with('jurusan')->when($search, function($query, $search) {
+        $matakuliahs = Matakuliah::with('jurusan')->when($search, function ($query, $search) {
             $query->where('nama_matakuliah', 'like', "%{$search}%")
-                  ->orWhereHas('jurusan', function($q) use ($search) {
-                      $q->where('nama_jurusan', 'like', "%{$search}%");
-                  });
+                ->orWhereHas('jurusan', function ($q) use ($search) {
+                    $q->where('nama_jurusan', 'like', "%{$search}%");
+                });
         })->paginate(5)->withQueryString();
-        
+
         return view('matakuliah.index', compact('matakuliahs', 'search'));
     }
 
@@ -60,5 +60,56 @@ class MatakuliahController extends Controller
         $matakuliah = Matakuliah::findOrFail($id);
         $matakuliah->delete();
         return redirect()->route('matakuliah.index')->with('success', 'Data Matakuliah berhasil dihapus.');
+    }
+
+    // PRINT PDF
+    public function print()
+    {
+        $matakuliahs = Matakuliah::with('jurusan')->get();
+        return view('matakuliah.print', compact('matakuliahs'));
+    }
+
+    // PRINT EXCEL
+    public function exportExcel()
+    {
+        $fileName = 'matakuliahs.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+        ];
+
+        $callback = function () {
+            $file = fopen('php://output', 'w');
+
+            // Tambahkan BOM agar karakter UTF-8 bisa terbaca baik di Excel
+            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+            // Beritahu Excel bahwa pemisah kolom adalah titik koma (;)
+            fwrite($file, "sep=;\n");
+
+            // Header kolom
+            fputcsv($file, [
+                'ID',
+                'Nama Matakuliah',
+                'SKS',
+                'Jurusan'
+            ], ';');
+
+            $matakuliahs = Matakuliah::with('jurusan')->get();
+
+            foreach ($matakuliahs as $item) {
+                fputcsv($file, [
+                    $item->id_matakuliah,
+                    $item->nama_matakuliah,
+                    $item->sks,
+                    $item->jurusan->nama_jurusan ?? '-',
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 }
